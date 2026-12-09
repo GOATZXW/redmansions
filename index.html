@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>测测你的红楼梦人物原型</title>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+:root{
+  --ink:#1c2733;
+  --ink-2:#4a5a6a;
+  --ink-3:#8a95a3;
+  --paper:#f4f1ea;
+  --paper-2:#faf8f3;
+  --card:#ffffff;
+  --blue-900:#122a4d;
+  --blue-700:#1c3d6e;
+  --blue-600:#244e86;
+  --blue-500:#2f5f9e;
+  --blue-100:#e4ebf5;
+  --blue-50:#eef3fa;
+  --gold:#b08a4f;
+  --gold-soft:#d9c39a;
+  --line:#e6e2d8;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,"SimSun",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:var(--sans);
+  background-color:var(--paper);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  line-height:1.6;
+  background-image:url('assets/img/wallpaper_honglou.png');
+  background-size:cover;
+  background-position:center top;
+  background-attachment:fixed;
+  background-repeat:no-repeat;
+}
+.page{
+  max-width:520px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:env(safe-area-inset-bottom);
+  background:linear-gradient(180deg,rgba(244,241,234,.72) 0%,rgba(244,241,234,.88) 55%,rgba(244,241,234,.94) 100%);
+}
+
+/* 顶部导航 */
+.nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 18px;position:sticky;top:0;z-index:20;
+  background:rgba(255,255,255,.86);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.nav .back{font-size:22px;line-height:1;color:var(--ink);cursor:pointer;width:28px}
+.nav .title{font-size:16px;font-weight:600;color:var(--ink);letter-spacing:.5px}
+.nav .more{font-size:20px;line-height:1;color:var(--ink);letter-spacing:1px;width:28px;text-align:right}
+.nav .spacer{width:28px}
+
+.view{display:none;padding:0 18px}
+.view.active{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ============ 引导页 ============ */
+.hero{text-align:center;padding:46px 6px 26px}
+
+/* 署名：细金线夹住的账号，低调但不抢标题 */
+.hero .handle{
+  display:inline-flex;align-items:center;justify-content:center;gap:11px;
+  font-family:var(--sans);font-size:13px;letter-spacing:2.6px;
+  color:var(--blue-700);margin-bottom:22px;
+}
+.hero .handle::before,.hero .handle::after{
+  content:"";width:26px;height:1px;flex:none;
+  background:linear-gradient(90deg,rgba(169,129,74,0),rgba(169,129,74,.62));
+}
+.hero .handle::after{background:linear-gradient(90deg,rgba(169,129,74,.62),rgba(169,129,74,0))}
+
+/* 主标题：鎏金渐变字 */
+.hero h1{
+  font-family:var(--serif);
+  font-weight:800;
+  font-size:clamp(32px,10.6vw,44px);
+  line-height:1.3;
+  letter-spacing:.055em;
+  text-indent:.055em;
+  padding-bottom:3px;
+  background:linear-gradient(96deg,#593407 0%,#764c0c 16%,#997124 30%,#b3925c 41%,#926a22 53%,#66410d 68%,#89621b 83%,#593407 100%);
+  background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;
+  -webkit-text-stroke:.7px rgba(66,40,4,.5);
+  filter:drop-shadow(0 1px 0 rgba(255,250,238,.85)) drop-shadow(0 2px 4px rgba(64,40,6,.34)) drop-shadow(0 0 16px rgba(190,148,62,.28));
+  animation:goldFlow 10s ease-in-out infinite;
+}
+@keyframes goldFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+.hero .sub{font-size:13.5px;color:var(--ink-2);margin-top:16px;line-height:1.8;letter-spacing:.3px}
+
+.card{background:rgba(255,255,255,.82);backdrop-filter:blur(8px);border-radius:20px;padding:20px;margin-bottom:16px;border:1px solid var(--line)}
+
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.feature{
+  background:var(--paper-2);border:1px solid var(--line);border-radius:14px;
+  padding:14px 12px;text-align:left;
+}
+.feature .ft{font-size:14px;font-weight:600;color:var(--blue-700);margin-bottom:3px}
+.feature .fd{font-size:12px;color:var(--ink-3)}
+
+.notice{margin-top:18px;background:var(--blue-50);border-left:3px solid var(--blue-600);border-radius:12px;padding:13px 15px}
+.notice .nt{font-size:14px;font-weight:600;color:var(--blue-700);margin-bottom:4px}
+.notice .nd{font-size:13px;color:var(--ink-2);line-height:1.7}
+
+.cta{margin-top:22px;display:flex;flex-direction:column;gap:12px}
+.btn{
+  display:block;width:100%;text-align:center;border:none;cursor:pointer;
+  font-family:var(--sans);font-size:16px;font-weight:600;
+  border-radius:14px;padding:15px 0;transition:transform .1s ease,opacity .2s;
+}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:linear-gradient(135deg,var(--blue-500),var(--blue-700));color:#fff;box-shadow:0 10px 22px -12px rgba(28,61,110,.55)}
+.btn-ghost{background:#fff;color:var(--blue-700);border:1px solid var(--blue-100)}
+.hero-foot{text-align:center;font-size:11.5px;color:var(--ink-3);padding:26px 0 20px}
+
+/* ============ 答题页 ============ */
+.progress-card{background:rgba(255,255,255,.82);backdrop-filter:blur(8px);border-radius:16px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.progress-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.dim-tag{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--blue-700)}
+.dim-tag svg{width:16px;height:16px}
+.progress-count{font-size:12.5px;color:var(--ink-3)}
+.progress-bar{height:6px;background:var(--blue-50);border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--blue-500),var(--blue-700));border-radius:99px;transition:width .3s ease}
+
+.q-card{background:rgba(255,255,255,.82);backdrop-filter:blur(8px);border-radius:20px;padding:24px 20px;border:1px solid var(--line)}
+.q-desc{font-size:12.5px;color:var(--ink-3);margin-bottom:10px}
+.q-title{font-family:var(--serif);font-size:18px;font-weight:600;line-height:1.65;color:var(--ink);margin-bottom:20px}
+.opt{
+  display:flex;align-items:flex-start;gap:12px;padding:15px 14px;margin-bottom:11px;
+  background:var(--paper-2);border:1px solid var(--line);border-radius:14px;cursor:pointer;
+  transition:all .18s ease;
+}
+.opt .radio{
+  width:20px;height:20px;border-radius:50%;border:2px solid #c3cbd6;flex:none;margin-top:1px;
+  display:flex;align-items:center;justify-content:center;transition:all .18s;
+}
+.opt .radio::after{content:"";width:9px;height:9px;border-radius:50%;background:#fff;opacity:0;transition:opacity .18s}
+.opt .ot{font-size:15px;color:var(--ink);line-height:1.55}
+.opt .ot b{display:block;font-weight:600}
+.opt .ot span{display:block;font-size:12.5px;color:var(--ink-3);margin-top:2px}
+.opt.sel{border-color:var(--blue-600);background:var(--blue-50)}
+.opt.sel .radio{border-color:var(--blue-600);background:var(--blue-600)}
+.opt.sel .radio::after{opacity:1}
+
+.q-actions{display:flex;align-items:center;gap:14px;margin-top:20px}
+.btn-sm{flex:1;text-align:center;border-radius:12px;padding:13px 0;font-size:15px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--blue-700);transition:all .15s}
+.btn-sm.primary{background:linear-gradient(135deg,var(--blue-500),var(--blue-700));color:#fff;border:none}
+.btn-sm:disabled{opacity:.4;cursor:not-allowed}
+.hint{font-size:12px;color:var(--ink-3);text-align:center;margin-top:14px}
+/* 题目页水印：每页题目框下方统一一条，低对比、不可选中 */
+.q-watermark{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  margin:16px auto 4px;padding:0 8px;
+  font-family:var(--sans);font-size:11.5px;letter-spacing:2px;
+  color:rgba(176,138,79,.8);
+  user-select:none;-webkit-user-select:none;
+}
+.q-watermark::before,.q-watermark::after{
+  content:"";height:1px;width:32px;flex:none;
+  background:linear-gradient(90deg,rgba(176,138,79,0),rgba(176,138,79,.45));
+}
+.q-watermark::after{background:linear-gradient(90deg,rgba(176,138,79,.45),rgba(176,138,79,0))}
+
+/* ============ 结果页 ============ */
+.result-hero{text-align:center;padding:26px 8px 8px}
+.result-hero .r-label{font-family:var(--serif);font-size:13px;color:var(--blue-600);letter-spacing:.2em;margin-bottom:12px}
+.portrait{
+  width:150px;height:190px;margin:6px auto 14px;border-radius:18px;overflow:hidden;
+  border:3px solid var(--gold-soft);box-shadow:0 10px 24px -8px rgba(28,61,110,.35);
+  background:var(--paper-2);
+}
+.portrait img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.result-hero .r-emoji{font-size:52px;line-height:1;margin:8px 0 6px}
+.result-hero .r-pct{font-size:56px;font-weight:700;color:var(--blue-700);font-family:var(--serif);line-height:1}
+.result-hero .r-pct small{font-size:26px}
+.result-hero .r-name{font-family:var(--serif);font-size:34px;font-weight:700;color:var(--ink);margin:6px 0 6px;letter-spacing:2px}
+.result-hero .r-sub{font-size:13px;color:var(--ink-3);letter-spacing:1px}
+.tag-row{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:16px}
+.tag{background:var(--blue-50);color:var(--blue-700);border-radius:99px;padding:6px 15px;font-size:13px;border:1px solid var(--blue-100)}
+.tag-dom{background:var(--blue-600);color:#fff;border:none}
+.voice{margin-top:18px;background:var(--paper-2);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.voice .vl{font-size:11px;color:var(--gold);letter-spacing:.2em;margin-bottom:8px}
+.voice .vq{font-family:var(--serif);font-size:15.5px;color:var(--ink);line-height:1.8}
+.voice .vq::before{content:"「";color:var(--gold)}
+.voice .vq::after{content:"」";color:var(--gold)}
+
+.sec{background:rgba(255,255,255,.82);backdrop-filter:blur(8px);border-radius:20px;padding:22px 20px;margin-bottom:16px;border:1px solid var(--line)}
+.sec-title{font-family:var(--serif);font-size:17px;font-weight:700;color:var(--ink);margin-bottom:16px}
+.sec-title .no{color:var(--blue-600);margin-right:4px}
+
+.bar-row{display:flex;align-items:center;gap:12px;margin-bottom:15px}
+.bar-row .bn{font-size:13.5px;color:var(--ink);width:58px;flex:none;text-align:left}
+.bar-track{flex:1;height:8px;background:var(--blue-50);border-radius:99px;position:relative;overflow:visible}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--blue-500),var(--blue-700));border-radius:99px;position:relative}
+.bar-mark{position:absolute;top:-3px;width:2px;height:14px;background:var(--gold);border-radius:1px}
+.bar-row .bv{font-size:13px;color:var(--ink-2);width:26px;text-align:right;flex:none;font-weight:600}
+
+.base-item{margin-bottom:15px}
+.base-item:last-child{margin-bottom:0}
+.base-item .bl{font-size:13px;font-weight:600;color:var(--blue-700);margin-bottom:3px}
+.base-item .bd{font-size:14px;color:var(--ink);line-height:1.75}
+
+.para{font-size:14.5px;color:var(--ink);line-height:1.85}
+
+.risk-item{display:flex;gap:10px;margin-bottom:13px;align-items:flex-start}
+.risk-item .rk{flex:none;width:24px;height:24px;border-radius:7px;background:var(--blue-50);color:var(--blue-700);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:700;margin-top:2px}
+.risk-item .rl{font-size:13px;font-weight:600;color:var(--blue-700);margin-bottom:2px}
+.risk-item .rd{font-size:14px;color:var(--ink);line-height:1.7}
+
+.quote-line{display:flex;gap:10px;padding:13px 14px;background:var(--paper-2);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;align-items:flex-start}
+.quote-line .qm{font-family:var(--serif);color:var(--gold);font-size:18px;line-height:1;flex:none}
+.quote-line .qq{font-family:var(--serif);font-size:14.5px;color:var(--ink-2);line-height:1.7}
+.quote-line .qq i{display:block;font-style:normal;font-size:11px;color:var(--ink-3);margin-top:3px;font-family:var(--sans)}
+
+.advice{background:var(--blue-50);border-radius:14px;padding:16px 18px;border:1px solid var(--blue-100)}
+.advice .al{font-size:13px;font-weight:600;color:var(--blue-700);margin-bottom:4px}
+.advice .ad{font-family:var(--serif);font-size:15px;color:var(--ink);line-height:1.8}
+
+.result-cta{display:flex;gap:12px;margin-top:20px}
+.result-cta .btn-sm{flex:1}
+.foot{text-align:center;font-size:11.5px;color:var(--ink-3);padding:20px 0 28px;line-height:1.7}
+
+/* 保存长图：loading 遮罩 */
+.save-mask{position:fixed;inset:0;z-index:99;background:rgba(18,42,77,.6);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center}
+.save-mask .box{background:#fff;border-radius:16px;padding:26px 30px;text-align:center;box-shadow:0 20px 50px -20px rgba(0,0,0,.5)}
+.save-mask .spinner{width:34px;height:34px;margin:0 auto 14px;border:3px solid var(--blue-100);border-top-color:var(--blue-600);border-radius:50%;animation:spin .8s linear infinite}
+.save-mask .txt{font-size:14px;color:var(--ink-2)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+
+@media(max-width:340px){
+  .hero h1{font-size:34px;letter-spacing:.03em}
+  .result-hero .r-name{font-size:29px}
+  .result-hero .r-pct{font-size:48px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="nav">
+    <div class="back" id="navBack">‹</div>
+    <div class="title">你的人格弱点 · 红楼梦预警</div>
+    <div class="more">···</div>
+  </div>
+
+  <!-- 引导页 -->
+  <div class="view active" id="viewStart">
+    <div class="hero">
+      <div class="handle"><span>@马婷婷你还我刺猬头</span></div>
+      <h1>测测你的<br>红楼梦人物原型</h1>
+      <p class="sub">二十三桩大观园里的真实处境。</p>
+    </div>
+
+    <div class="card">
+      <div class="feature-grid">
+        <div class="feature"><div class="ft">金陵群像</div><div class="fd">十二钗风流，各有性情</div></div>
+        <div class="feature"><div class="ft">多维剖析</div><div class="fd">八维度量，洞察入微</div></div>
+        <div class="feature"><div class="ft">书卷考据</div><div class="fd">判词原话，皆有出处</div></div>
+        <div class="feature"><div class="ft">即时立判</div><div class="fd">答毕即出人物档案</div></div>
+      </div>
+      <div class="notice">
+        <div class="nt">测试说明</div>
+        <div class="nd">没有标准答案，请选择最接近真实自己的反应。你的每次选择，都会参与人物八维向量的计算。</div>
+      </div>
+    </div>
+
+    <div class="cta">
+      <button class="btn btn-primary" id="btnStart">开始测试</button>
+      <button class="btn btn-ghost" id="btnHow">看看如何匹配</button>
+    </div>
+    <p class="hero-foot">本测试仅供娱乐，不构成心理评估</p>
+  </div>
+
+  <!-- 答题页 -->
+  <div class="view" id="viewQuiz">
+    <div class="progress-card">
+      <div class="progress-top">
+        <div class="dim-tag" id="dimTag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 21h8M12 3a6 6 0 000 12 6 6 0 000-12z"/></svg>
+          <span id="dimName">情境</span>
+        </div>
+        <div class="progress-count" id="progressCount">1 / 23</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:4%"></div></div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-desc" id="qDesc">情境 · 第一桩</div>
+      <div class="q-title" id="qTitle"></div>
+      <div id="qOptions"></div>
+      <div class="q-actions">
+        <button class="btn-sm" id="btnPrev" disabled>上一题</button>
+        <button class="btn-sm primary" id="btnNext" disabled>下一题</button>
+      </div>
+      <p class="hint">选择后自动进入下一题</p>
+    </div>
+    <div class="q-watermark" id="qWatermark">@马婷婷你还我刺猬头</div>
+  </div>
+
+  <!-- 结果页 -->
+  <div class="view" id="viewResult">
+    <div class="result-hero">
+      <div class="r-label">你的性格匹配结果</div>
+      <div class="portrait" id="rPortrait"><img id="rPortraitImg" src="" alt="人物立绘"></div>
+      <div class="r-emoji" id="rEmoji">🪞</div>
+      <div class="r-pct" id="rPct">93<small>%</small></div>
+      <div class="r-name" id="rName">贾宝玉</div>
+      <div class="r-sub" id="rSub">逃 · 理想执念</div>
+      <div class="tag-row" id="rTags"></div>
+      <div class="tag-row"><span class="tag tag-dom" id="rDom">主导维度：理想执念</span></div>
+      <div class="voice">
+        <div class="vl">人物心声</div>
+        <div class="vq" id="rVoice">女儿是水作的骨肉，男人是泥作的骨肉。</div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><span class="no">壹</span>八维能力结构</div>
+      <div id="rBars"></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><span class="no">贰</span>你的共同底色</div>
+      <div id="rBase"></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><span class="no">叁</span>现实中的你</div>
+      <p class="para" id="rReality"></p>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><span class="no">肆</span>盲点与风险提醒</div>
+      <div id="rBlind"></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><span class="no">伍</span>你的三句人物台词</div>
+      <div id="rQuotes"></div>
+    </div>
+
+    <div class="result-cta">
+      <button class="btn-sm primary" id="btnSave">保存结果</button>
+      <button class="btn-sm" id="btnRetry">重新测试</button>
+    </div>
+    <p class="foot">本测试仅供娱乐，不构成心理评估</p>
+  </div>
+
+</div>
+
+<script>
+var DIMS=['情感浓度','自我克制','谋算掌控','锋芒抗争','理想执念','现实担当','外放热络','疏离自守'];
+var QS=[
+ {d:'第一桩',title:'元宵夜，你受托抱着主人三岁的女儿英莲出门看花灯。人潮涌动，你一时内急，实在憋不住了，你会怎么处理？',o:[
+  ['先把孩子托付给一位认识的善良商铺老板照看，自己快去快回。','更接近「外放」的倾向',{w:3,c:1}],
+  ['抱起孩子四处寻找最近能解决的地方，尽量让孩子一直在视线里。','更接近「担当」的倾向',{d:3,w:1}],
+  ['就近找个安全的地方先把孩子放稳、自己快速解决，心里惦记着马上回来。','更接近「谋算」的倾向',{m:3,k:1}],
+  ['强忍着继续走，宁可自己难受，也不让孩子离开自己身边一刻。','更接近「克制」的倾向',{k:3,d:1}]],dim:'情境'},
+ {d:'第二桩',title:'你偶遇才华横溢却潦倒的年轻人，他一心赴京赶考却苦无盘缠，言语间透露出需要资助的意思。你会怎么做？',o:[
+  ['慷慨解囊，觉得这样的人才不该被埋没，愿意尽力相帮。','更接近「情感」的倾向',{c:3,i:1}],
+  ['帮一部分，量力而行，既全了情分，也给自己留足余地。','更接近「担当」的倾向',{d:3,k:1}],
+  ['先考察此人的品性才学，确认值得帮再决定是否资助。','更接近「谋算」的倾向',{m:3,d:1}],
+  ['委婉表示自己也困窘，客套几句，不轻易卷入他人的事。','更接近「疏离」的倾向',{r:3,k:1}]],dim:'情境'},
+ {d:'第三桩',title:'你初进贾府投靠外祖母，第一次见到舅表哥，心里却觉得「倒像在哪里见过一般」。面对这份莫名的熟悉感，你的第一反应是？',o:[
+  ['暗自惊讶，把这念头压在心底，只当是自己一时多想。','更接近「疏离」的倾向',{r:3,k:1}],
+  ['觉得这是难得的缘分，心里生出几分亲近，愿意多了解对方。','更接近「情感」的倾向',{c:3,w:1}],
+  ['心生疑虑，提醒自己初次见面不可轻信这种感觉，先保持距离。','更接近「疏离」的倾向',{r:3,k:1}],
+  ['把这当成话头，自然地和对方聊起来，看是否真的投缘。','更接近「外放」的倾向',{w:3,c:1}]],dim:'情境'},
+ {d:'第四桩',title:'你衔玉而生，全家都视这块玉为稀世珍宝、你命中的福气。如今你见众人皆无玉，你会怎么做？',o:[
+  ['认定自己这块玉「不是好东西」，当场就要把它摔了。','更接近「锋芒」的倾向',{f:3,c:1}],
+  ['心里别扭，但顾及家人感受，还是先收起来，不轻易发作。','更接近「担当」的倾向',{d:3,k:1}],
+  ['反复思量这块玉到底意味着什么。','更接近「理想」的倾向',{i:3,r:1}],
+  ['索性不去理会它，只当作寻常物件。','更接近「疏离」的倾向',{r:3,k:1}]],dim:'情境'},
+ {d:'第五桩',title:'你在宝钗房里，听莺儿点破你的金锁与宝玉的玉上字「是一对儿」，暗示金玉良缘。这桩被旁人默认的「姻缘」，你会怎么想？',o:[
+  ['觉得既被众人看好，顺势接受也未尝不可。','更接近「担当」的倾向',{d:3,m:1}],
+  ['心里不以为然，但不愿当众扫兴，只淡淡应和着。','更接近「疏离」的倾向',{r:3,k:1}],
+  ['暗暗思索这桩婚事是否真合自己心意。','更接近「谋算」的倾向',{m:3,k:1}],
+  ['只觉这话让自己不自在，想快点岔开话题。','更接近「疏离」的倾向',{r:3,c:1}]],dim:'情境'},
+ {d:'第六桩',title:'你梦游太虚幻境，翻看金陵十二钗判词，得知众人结局早已注定且大多是悲剧。面对这份提前揭晓的命运，你会怎么做？',o:[
+  ['为众人的命运感到悲悯，想着如何让她们少受些苦。','更接近「情感」的倾向',{c:3,d:1}],
+  ['把这份警示记在心里，暗中留意，想为将来早做打算。','更接近「谋算」的倾向',{m:3,d:1}],
+  ['觉得既已注定、无法更改，不如看淡一些，不必过分执着。','更接近「克制」的倾向',{k:3,r:1}],
+  ['越想越惶恐，只觉得自己也难逃这样的结局，心绪难平。','更接近「理想」的倾向',{i:3,c:1}]],dim:'情境'},
+ {d:'第七桩',title:'你家境困窘，眼看日子过不下去，只好硬着头皮进荣国府向当家的王熙凤开口求助。你会怎么做？',o:[
+  ['先说些讨喜的话，再委婉地把难处讲出来。','更接近「外放」的倾向',{w:3,m:1}],
+  ['大方说明来意，坦诚自己的难处，请对方帮衬一把。','更接近「外放」的倾向',{w:3,d:1}],
+  ['话到嘴边又有些开不了口，总觉得张口求人矮人一截。','更接近「克制」的倾向',{k:3,r:1}],
+  ['先夸赞对方有本事、能当这个家，再顺势提出相求之事。','更接近「谋算」的倾向',{m:3,w:1}]],dim:'情境'},
+ {d:'第八桩',title:'秦可卿的丧事办得一团乱，你受贾珍之托协理宁国府，面对不服管的下人，你会先做什么？',o:[
+  ['先立规矩、严明赏罚，让众人知道怠慢不得，镇住场面。','更接近「锋芒」的倾向',{f:3,m:1}],
+  ['先摸清府里症结所在，把章程定清楚，再一步步推行。','更接近「谋算」的倾向',{m:3,d:1}],
+  ['先安抚人心、拉拢能干的，让大家心甘情愿听你调度。','更接近「外放」的倾向',{w:3,d:1}],
+  ['先亲力亲为把要紧的事办起来，用行动让众人服气。','更接近「担当」的倾向',{d:3,w:1}]],dim:'情境'},
+ {d:'第九桩',title:'秦可卿临终托梦告诫你「月满则亏、水满则溢」，劝你趁盛时早留退步抽身之路。你会如何对待这句警语？',o:[
+  ['深以为然，记在心里，暗中为将来留些退路和产业。','更接近「谋算」的倾向',{m:3,d:1}],
+  ['觉得有些道理，但眼下正盛，一时也顾不上去细想。','更接近「克制」的倾向',{k:3,d:1}],
+  ['只当是梦里的胡话，并未当真，还是正常过日子。','更接近「外放」的倾向',{w:3,r:1}],
+  ['越想越不安，总担心乐极生悲，为自己的命运担忧。','更接近「疏离」的倾向',{r:3,c:1}]],dim:'情境'},
+ {d:'第十桩',title:'你被封为贤德妃，难得回府省亲，与骨肉至亲近在咫尺却被宫规阻隔、不能随意相见，你更倾向于怎么做？',o:[
+  ['强忍眼泪、维持体面，把委屈咽下，尽好这次相聚的礼数。','更接近「克制」的倾向',{k:3,d:1}],
+  ['倾诉心里的苦闷，得让家人知道自己这些年的难处。','更接近「情感」的倾向',{c:3,w:1}],
+  ['珍惜这难得的见面，尽量把每一刻都过好，不留遗憾。','更接近「担当」的倾向',{d:3,c:1}],
+  ['只盼着有朝一日能脱离这身不由己的处境，重获自在。','更接近「理想」的倾向',{i:3,r:1}]],dim:'情境'},
+ {d:'第十一桩',title:'你与宝玉在沁芳闸畔共读《西厢记》，他借书中词句试探你的心意。你会怎么回应？',o:[
+  ['又羞又恼，佯装生气地嗔怪他，不肯轻易表露心事。','更接近「锋芒」的倾向',{f:3,c:1}],
+  ['只当没听懂，含笑带过，既不接话也不点破。','更接近「克制」的倾向',{k:3,r:1}],
+  ['顺着他的话头，也含蓄地回应几句，暗暗试探对方心意。','更接近「理想」的倾向',{i:3,c:1}],
+  ['直接把自己的心思说开，不愿再遮遮掩掩、彼此猜来猜去。','更接近「外放」的倾向',{w:3,c:1}]],dim:'情境'},
+ {d:'第十二桩',title:'黛玉站在花冢边，感花伤己，吟起《葬花吟》。她看见落花就想起自己的身世与薄命，你见此情此景，会怎样看待她此刻的伤怀？',o:[
+  ['觉得她太多愁善感，未免有些自寻烦恼。','更接近「疏离」的倾向',{r:3,k:1}],
+  ['能理解她的心境，觉得这伤怀真挚动人，心生怜惜。','更接近「情感」的倾向',{c:3,i:1}],
+  ['认为花开花落本是常事，不必如此伤感，更应看开些。','更接近「克制」的倾向',{k:3,r:1}],
+  ['由她想到自己，也不免有些同病相怜的感慨。','更接近「情感」的倾向',{c:3,r:1}]],dim:'情境'},
+ {d:'第十三桩',title:'你因与戏子琪官交往、又逢金钏投井，被父亲贾政痛打一顿。你是怎样的心理活动？',o:[
+  ['口头认错却并不觉得自己错，只是父亲不懂自己。','更接近「锋芒」的倾向',{f:3,i:1}],
+  ['默默承受，事后更谨言慎行，不再做出格的事。','更接近「克制」的倾向',{k:3,d:1}],
+  ['满心委屈无人可诉，觉得真实的情感被践踏。','更接近「疏离」的倾向',{r:3,c:1}],
+  ['把这顿打当成教训，暗自思量日后如何少惹这样的祸。','更接近「谋算」的倾向',{m:3,k:1}]],dim:'情境'},
+ {d:'第十四桩',title:'你发起海棠诗社，邀众人以白海棠为题作诗、当众评诗定名次。轮到你的诗被众人品评时，你的心态更接近哪一种？',o:[
+  ['认真听大家的意见，虚心比较，觉得自己的确有不足。','更接近「担当」的倾向',{d:3,k:1}],
+  ['暗自较劲，心想下次定要写出更好的诗、争个第一。','更接近「锋芒」的倾向',{f:3,i:1}],
+  ['比较在意他人的评价，一时难以完全释怀。','更接近「情感」的倾向',{c:3,k:1}],
+  ['觉得评诗不过图个乐子，名次高低并不放在心上。','更接近「疏离」的倾向',{r:3,w:1}]],dim:'情境'},
+ {d:'第十五桩',title:'你随众人进大观园吃酒，席间被灌醉，跌跌撞撞误闯进宝玉的怡红院，倒在他的床上酣睡。醒来被众人取笑，你的第一反应是？',o:[
+  ['顺着大家的玩笑自嘲一番，反把气氛带得更热闹。','更接近「外放」的倾向',{w:3,c:1}],
+  ['一时羞得脸上挂不住，不知该说什么好。','更接近「克制」的倾向',{k:3,r:1}],
+  ['坦然一笑，不觉得这有什么难为情的。','更接近「外放」的倾向',{w:3,r:1}],
+  ['心里有些不是滋味，觉得挺丢人的。','更接近「情感」的倾向',{c:3,f:1}]],dim:'情境'},
+ {d:'第十六桩',title:'你生病了，宝钗探视送燕窝温言相劝，你一直心存芥蒂的人，在你脆弱时反而真诚地关心你，你会怎么做？',o:[
+  ['深受触动，放下以往的成见，尝试与她亲近。','更接近「外放」的倾向',{w:3,c:1}],
+  ['心存感激，但仍保留几分，不轻易彻底交心。','更接近「克制」的倾向',{k:3,m:1}],
+  ['先疑心她是否另有目的，不敢全然相信这份好意。','更接近「疏离」的倾向',{r:3,m:1}],
+  ['坦然收下这份心意，记在心里，日后找机会回报。','更接近「担当」的倾向',{d:3,k:1}]],dim:'情境'},
+ {d:'第十七桩',title:'贾赦要纳鸳鸯为妾，鸳鸯剪发立誓、宁死不从。她当面剪断头发以示决绝，你身处贾府之中，会如何看待她这一举动？',o:[
+  ['佩服她有骨气、敢反抗，觉得换作自己也该如此硬气。','更接近「锋芒」的倾向',{f:3,c:1}],
+  ['理解她的苦衷，但觉得闹到如此地步，未免太过刚烈。','更接近「克制」的倾向',{k:3,d:1}],
+  ['认为她应该想个更周全的法子，而不是硬碰硬伤了自己。','更接近「谋算」的倾向',{m:3,k:1}],
+  ['为她的命运担忧，担心这样的反抗会招来更大的祸患。','更接近「情感」的倾向',{c:3,d:1}]],dim:'情境'},
+ {d:'第十八桩',title:'你痴迷学诗、废寝忘食，得黛玉悉心指点。你的状态更接近哪一种？',o:[
+  ['为心头这份纯粹的喜爱而痴，不求实用，只求精进。','更接近「理想」的倾向',{i:3,c:1}],
+  ['卯着一股劲，想真正学会、并证明自己也能写出好诗。','更接近「锋芒」的倾向',{f:3,i:1}],
+  ['学得踏实认真，一字一句都细细琢磨，不肯马虎。','更接近「担当」的倾向',{d:3,k:1}],
+  ['格外用功，可有时又怕自己学不好而焦虑。','更接近「情感」的倾向',{c:3,k:1}]],dim:'情境'},
+ {d:'第十九桩',title:'你准备和心爱的人结婚，他却因某件事误会你而当众退婚。你会怎么做？',o:[
+  ['以死相逼，绝不肯背着这不清不白的名声苟活。','更接近「锋芒」的倾向',{f:3,c:1}],
+  ['当众把误会说清楚，据理力争，讨一个公道。','更接近「锋芒」的倾向',{f:3,d:1}],
+  ['万念俱灰，只想一个人躲起来，独自把这份苦咽下。','更接近「情感」的倾向',{c:3,r:1}],
+  ['心灰意冷，看淡了这一切，从此断了这份情缘。','更接近「克制」的倾向',{k:3,r:1}]],dim:'情境'},
+ {d:'第二十桩',title:'因一只绣春囊，王夫人下令连夜抄检大观园，逐房搜检箱笼。搜查到你头上时，晴雯已当众把箱子倒了个底朝天以示清白，你会如何应对？',o:[
+  ['也学她硬气抗争，让抄检的人知道自己的清白不容轻侮。','更接近「锋芒」的倾向',{f:3,w:1}],
+  ['虽觉委屈，还是配合搜查，不想把事闹大、连累他人。','更接近「克制」的倾向',{k:3,d:1}],
+  ['冷眼旁观，任他们搜去，不屑与这样的人多费口舌。','更接近「疏离」的倾向',{r:3,f:1}],
+  ['据理质问此举可还讲规矩，要他们给个说法。','更接近「谋算」的倾向',{m:3,f:1}]],dim:'情境'},
+ {d:'第二十一桩',title:'你是黛玉，得知宝玉将娶宝钗，你会怎么做？',o:[
+  ['万念俱灰，把往日诗稿尽数焚去，从此再也不见。','更接近「情感」的倾向',{c:3,f:1}],
+  ['心痛难当，却仍强撑着，把这份苦一个人咽下去。','更接近「克制」的倾向',{k:3,c:1}],
+  ['由爱生怨，只觉得自己被辜负，久久无法释怀。','更接近「疏离」的倾向',{r:3,c:1}],
+  ['痛定思痛，从此看破情爱，斩断这一切念想。','更接近「克制」的倾向',{k:3,r:1}]],dim:'情境'},
+ {d:'第二十二桩',title:'贾府获罪被朝廷抄家，你身处其中，众人各自奔逃。你会怎么做？',o:[
+  ['顾着家中老小，尽力周旋，想保住最后一点体面。','更接近「担当」的倾向',{d:3,k:1}],
+  ['先想法子自保脱身，不愿再被这败落的家拖累。','更接近「疏离」的倾向',{r:3,m:1}],
+  ['觉得荣华富贵一场空，心灰意冷，随它去吧。','更接近「疏离」的倾向',{r:3,k:1}],
+  ['不甘就此沉沦，暗中盘算着有朝一日东山再起。','更接近「谋算」的倾向',{m:3,f:1}]],dim:'情境'},
+ {d:'第二十三桩',title:'你中举后随一僧一道出家，回归青埂峰。你会如何面对这一切？',o:[
+  ['只觉尘缘已了、万般皆空，从此心无挂碍地离去。','更接近「疏离」的倾向',{r:3,k:1}],
+  ['心里仍放不下人间的温暖与牵挂，只是不得不走。','更接近「情感」的倾向',{c:3,d:1}],
+  ['既看透又难舍，在出世与入世之间久久徘徊。','更接近「理想」的倾向',{i:3,c:1}],
+  ['把这番经历当作一场大梦，豁然放下，坦然前行。','更接近「克制」的倾向',{k:3,r:1}]],dim:'情境'}
+];
+
+var RES={
+ 'baoyu':{name:'贾宝玉',kw:'逃',emoji:'🪞',sub:'逃 · 理想执念',dom:'理想执念',
+  tags:['审美型敏感','拒绝功利','情绪先行','一走了之'],
+  voice:'女儿是水作的骨肉，男人是泥作的骨肉。',
+  bars:[90,35,25,55,95,20,60,70],
+  base:['把「真」看得比「对」重要。你判断一件事，先看它是否出于真心，再看它合不合规矩。','共情与审美直觉极强。谁能装、谁在疼，你往往比当事人先看出来。','没有把感受变成方案的能力。你能看见问题，却不愿走进解决问题的脏流程。'],
+  reality:'团队里你常常是那个先说出「这样不对」的人，说完却不太想接下一步。你能为一句不公平的话生气一整晚，却很难为一个枯燥的目标坚持三个月。你不是懒，你是受不了「明知道没意义还要做」这件事。所以你的履历里总有几个漂亮的开始，和几个说不清原因的离场。',
+  blind:[['把「我不屑于争」当成「我争不过」的体面说法。','你的退出会被一半人读成清高，被另一半人读成不负责。关键时刻的缺席，会一次抵消你此前所有的好。','给自己定一条「不逃跑的最小承诺」——每件事至少完整交付一次，再决定要不要离开。']],
+  quotes:[['你死了，我做和尚去。','第三十一回'],['趁你们在，我就死了，你们哭我的眼泪流成大河，把我的尸首漂起来。','第三十六回'],['我就是个多愁多病身，你就是那倾国倾城貌。','第二十三回 · 借《西厢记》句']]},
+ 'daiyu':{name:'林黛玉',kw:'伤',emoji:'🌸',sub:'伤 · 情感浓度',dom:'情感浓度',
+  tags:['高敏','自我消耗','试探型亲密','记性太好'],
+  voice:'我为的是我的心。',
+  bars:[96,22,30,50,85,35,32,75],
+  base:['你要的不是被喜欢，是被准确地理解。差一点都算没有。','观察力与语言天赋极细。别人还没说出口的情绪，你已经听见了。','把「验证对方是否在意我」当成了沟通方式。反复试探，直到对方累。'],
+  reality:'你在关系里很会读空气，却很少直接说需求。你会用一个玩笑、一句反话去测对方，测不到就退回自己的世界，然后怪对方没追过来。你对文字、语气、回复速度的敏感度是别人的三倍，这让你显得懂人，也让你容易受伤。你的才华常常是情绪的副产品：越难受，写得越好。',
+  blind:[['你以为你在要求真诚，其实你在要求对方猜中。','长期内耗会先耗尽你自己，再耗尽愿意靠近你的人。最亲近的人往往不是不在乎，而是被反复考试考怕了。','把「你怎么不懂我」换成一句具体的请求，一次只说一件事。']],
+  quotes:[['侬今葬花人笑痴，他年葬侬知是谁？','《葬花吟》· 第二十七回'],['质本洁来还洁去，强于污淖陷渠沟。','《葬花吟》· 第二十七回'],['你这该死的胡说！好好的把这淫词艳曲弄了来，还学了这些混话来欺负我。','第二十三回']]},
+ 'baochai':{name:'薛宝钗',kw:'压',emoji:'🏮',sub:'压 · 自我克制',dom:'自我克制',
+  tags:['高自控','周全','情绪不外露','结果导向'],
+  voice:'你放心，我在这里一日，我与你消遣一日。',
+  bars:[22,96,70,30,35,82,50,40],
+  base:['先判断「这样合不合适」，再决定「我想不想要」。','局势判断与人际平衡极强。很多冲突还没发作，就被你悄悄消化了。','把压抑当修养。你不说谎，但你选择性地讲真话。'],
+  reality:'会议里你是那个把方案补全、把漏洞堵上的人，功劳却常落在讲得最响的那位头上。你很少失态，很少抱怨，也很少让人看见你的偏好。别人夸你「靠谱」「情商高」，你听着像夸奖，其实是在说你没有攻击性。你对人好是有分寸的：帮到你会被感激的程度，绝不帮到你需要对方的程度。',
+  blind:[['你以为你在顾全大局，其实你在回避表态。','长期不表达需求，会被默认为「不需要」。而你一旦崩溃，别人只会觉得突然，不会觉得心疼。','每周至少有一次，把「都可以」换成「我想要这个」。']],
+  quotes:[['好风频借力，送我上青云。','《临江仙·柳絮》· 第七十回'],['珍重芳姿昼掩门。','《咏白海棠》· 第三十七回'],['你放心，我在这里一日，我与你消遣一日。','第四十五回']]},
+ 'xifeng':{name:'王熙凤',kw:'算',emoji:'🪭',sub:'算 · 谋算掌控',dom:'谋算掌控',
+  tags:['高执行','掌控欲','利益敏感','不留退路'],
+  voice:'你是素日知道我的，从来不信什么是阴司地狱报应的，凭是什么事，我说要行就行。',
+  bars:[18,40,97,75,25,85,90,20],
+  base:['先算成本与收益。你对人好，也是带着账的。','组织力与临场应变极强。越乱，你越能撑住场面。','只算眼前这一局。你能把事办成，却很难让人真心跟着你。'],
+  reality:'你是那种「交给你就放心」的人，也是最容易被推去做脏活的人。你能在饭桌上三句话摸清一个人的底，也能在项目崩盘前一周把资源都调到位。你讨厌磨叽、讨厌无能、讨厌别人拿规矩来挡你。你办事漂亮，但账记得太清：谁帮过你、谁欠过你，你心里有一本账，别人心里也有一本你的账。',
+  blind:[['把「我能搞定」当成「应该我搞定」，把所有事揽在自己手上，然后怨没人分担。','你赢的时候太用力，输的时候就没有人替你说话。强势的人一旦失势，退得比谁都难看。','动手之前先问一句「这一局赢了，下一局谁还愿意跟我合作」。']],
+  quotes:[['你是素日知道我的，从来不信什么是阴司地狱报应的，凭是什么事，我说要行就行。','第十五回'],['好，好，好个三姑娘！我说他不错。','第五十五回'],['机关算尽太聪明，反算了卿卿性命。','《聪明累》· 书中评语']]},
+ 'yuanchun':{name:'贾元春',kw:'背',emoji:'🏯',sub:'背 · 现实担当',dom:'现实担当',
+  tags:['责任过载','隐忍','家庭角色','牺牲型'],
+  voice:'当日既送我到那不得见人的去处。',
+  bars:[55,88,40,15,30,97,25,45],
+  base:['把「我应该」放在「我想要」前面，而且不觉得这有什么问题。','承受力与体面感极强。最难的场合，你能把秩序和场面都维持住。','不会求助。你把承担当成了表达爱的唯一方式。'],
+  reality:'家里、团队里那个「有事找他」的人。你习惯在所有人慌的时候稳住，在所有人散的时候收尾。你不喊累，因为喊了也没人接手；你不谈条件，因为一谈就显得你计较。你把自己活成了一个位置：有用的、可靠的、不能倒的。而你真正的委屈，只在极少的时刻漏出一句，说完马上补一句「我没事」。',
+  blind:[['你以为你在保护他们，其实你在替他们免除责任。','长期超载，身体会先垮。而你垮下的那天，周围人第一反应不是心疼，是「那这些事谁来做」。','把一部分责任交回去，允许别人做得比你差。']],
+  quotes:[['当日既送我到那不得见人的去处。','第十八回'],['田舍之家，虽齑盐布帛，终能聚天伦之乐；今虽富贵已极，骨肉各方，然终无意趣！','第十八回'],['万不可如此奢华靡费了。','第十八回']]},
+ 'tanchun':{name:'贾探春',kw:'争',emoji:'🪶',sub:'争 · 锋芒抗争',dom:'锋芒抗争',
+  tags:['清醒','强硬','改革者','不服输'],
+  voice:'我但凡是个男人，可以出得去，我早走了，立一番事业，那时自有我一番道理。',
+  bars:[40,55,80,92,70,88,75,45],
+  base:['不认「本来就是这样」。任何规矩，你都要先问一句「凭什么」。','判断力与执行力罕见地合一。你既看得见制度的漏洞，也真的动手补。','太急，也太硬。你要求别人跟你一样清醒，而这本身就是一种苛刻。'],
+  reality:'烂摊子里你是那个站起来定规矩的人。你不怕得罪人，也不怕接手没人愿意接的活。你做过的事往往在事后才被承认：当时大家嫌你较真，事后发现只有你在真正解决问题。你的痛点是位置——你明明有能力做决策，却常常被安排在执行层，于是你的火气都发在「凭什么」这三个字上。',
+  blind:[['把「我没错」当成「我不需要方法」。你要的是对，不是成。','锋芒太露，会把本可以争取的人推到对面。改革常常不是死在对手手里，是死在人情上。','先争取三个同盟，再动手改；再对的道理，也需要有人抬。']],
+  quotes:[['我但凡是个男人，可以出得去，我早走了，立一番事业，那时自有我一番道理。','第五十五回'],['你打谅我是同你们姑娘那样好性儿，由着你们欺负他，就错了主意！','第七十四回'],['可知这样大族人家，若从外头杀来，一时是杀不死的……必须先从家里自杀自灭起来，才能一败涂地！','第七十四回']]},
+ 'xiangyun':{name:'史湘云',kw:'藏',emoji:'🌿',sub:'藏 · 外放热络',dom:'外放热络',
+  tags:['外热内忍','豪爽','报喜不报忧','怕麻烦别人'],
+  voice:'是真名士自风流。',
+  bars:[85,75,20,45,60,55,95,15],
+  base:['不给别人添麻烦。苦自己咽，笑给别人看。','情绪转化力与亲和力极强。你能把自己撑住，还能顺手把气氛救回来。','把「我没事」说成了习惯，最后连自己都信了。'],
+  reality:'人群里最热闹的那个，散场后一个人走回家。你愿意替所有人打圆场，却不肯让任何人为你停一下。你的难受通常以自嘲的形式出现：「我这人就是心大」「我早习惯了」。别人听完一笑，你也跟着笑，于是这件事就过去了，代价是它其实从没过去。你比谁都需要被照顾，又比谁都说不出口。',
+  blind:[['你以为你在体谅别人，其实你在取消自己被照顾的资格。','会哭的孩子有奶吃。你把奶让出去了，也把位置让出去了——久了，大家真的会以为你不需要。','找一个具体的人，说一次具体的难处，不要用玩笑开场。']],
+  quotes:[['是真名士自风流。','第四十九回'],['也宜墙角也宜盆。','《咏白海棠》· 第三十七回'],['这鸭头不是那丫头，头上那讨桂花油。','第六十二回 · 行酒令']]},
+ 'miaoyu':{name:'妙玉',kw:'嫌',emoji:'🍵',sub:'嫌 · 理想执念',dom:'理想执念',
+  tags:['高标准','挑剔','孤高','不容将就'],
+  voice:'一杯为品，二杯即是解渴的蠢物，三杯便是饮牛饮骡了。',
+  bars:[35,70,45,55,95,25,15,88],
+  base:['宁可没有，也不要次一等的。','审美与品味判断极准。一般人守不住的标准，你能守住。','用挑剔保护自己。嫌弃别人，是因为先怕被别人嫌弃。'],
+  reality:'你对环境、对同伴、对自己的要求都高，宁愿一个人待着，也不愿意凑合一场无聊的聚会。你会在别人都满意的时候指出那个瑕疵，本意是认真，听的人只觉得被扫兴。你其实渴望被理解，但你给出的门槛太高：得先懂你，才配靠近你——而懂你的人，往往已经被你的挑剔劝退了。',
+  blind:[['你以为你在坚持标准，其实你在用标准把人推开。','越清高越孤立。孤独久了，你会把「被需要」也当成一种俗气，那时就真的回不去了。','给别人一次「不合格但在努力」的机会，也给自己一次。']],
+  quotes:[['一杯为品，二杯即是解渴的蠢物，三杯便是饮牛饮骡了。','第四十一回'],['你这么个人，竟是大俗人，连水也尝不出来。','第四十一回'],['欲洁何曾洁，云空未必空。','第五回判词 · 书中评语']]},
+ 'yingchun':{name:'贾迎春',kw:'退',emoji:'🕊️',sub:'退 · 自我克制',dom:'自我克制',
+  tags:['退让','低冲突','被动','边界模糊'],
+  voice:'宁可没有了，又何必生事。',
+  bars:[55,85,10,5,25,30,15,55],
+  base:['能不冲突就不冲突，能让一步就让一步。','耐受与不伤人。你几乎不会主动制造敌意，是极少数绝对不会背刺别人的人。','把忍让当善良。你退的是事，丢的是边界。'],
+  reality:'分工里你做得最多、说得最少。被插队、被占便宜、被临时加活，你的第一反应是「算了，为这点事不值得」。你不是感觉不到不公平，你是算过一次：闹起来要面对的场面，比忍下去更难受。于是你把「不争」包装成「淡泊」，把「不敢」解释成「没必要」。你的好脾气，是别人一次次试探出来的。',
+  blind:[['你以为退一步海阔天空，其实你在教别人「可以再进一步」。','你的东西会一件件被拿走——先是东西，再是时间，最后是尊严。而且没人会觉得在抢，因为你从没说过「这是我的」。','从一件小事开始练习说「这个不行」，不用解释太多，也不用道歉。']],
+  quotes:[['宁可没有了，又何必生事。','第七十三回 · 累金凤一节'],['子系中山狼，得志便猖狂。','第五回判词 · 书中评语'],['戳一针也不知嗳哟一声。','兴儿评语 · 第六十五回']]},
+ 'xichun':{name:'贾惜春',kw:'冷',emoji:'❄️',sub:'冷 · 疏离自守',dom:'疏离自守',
+  tags:['疏离','决绝','自我保护','早熟'],
+  voice:'我清清白白的一个人，为什么教你们带累坏了我！',
+  bars:[12,80,40,35,50,25,15,97],
+  base:['先划清界限。你的第一反应是「这和我有什么关系」。','清醒与抽身能力罕见。别人被情绪绑住的时候，你能看见终局。','用切断关系来解决关系问题。你处理复杂的方式，是把它变简单，代价是把它变没有。'],
+  reality:'关系一复杂你就退场。团队里出事，你比谁都先判断出「这船要沉」，也比谁都先收拾好东西。你不是冷血，你是太早知道投入会亏。你对人客气、有礼、不出错，但很少真的靠近谁。你会把孤独解释成「我本来就不喜欢热闹」，把失望解释成「我早就料到了」。',
+  blind:[['你以为你在求干净，其实你在怕受伤。','切断是最省事的解法，也是最贵的。你会越来越孤单，而且越来越找不到能说真话的人。','在决定切断之前，先把你的不舒服说出来；要断，也断得明白。']],
+  quotes:[['我清清白白的一个人，为什么教你们带累坏了我！','第七十四回'],['不作狠心人，难得自了汉。','第七十四回 · 引古人语'],['可怜绣户侯门女，独卧青灯古佛旁。','第五回判词 · 书中评语']]},
+ 'qingwen':{name:'晴雯',kw:'露',emoji:'🪁',sub:'露 · 锋芒抗争',dom:'锋芒抗争',
+  tags:['直率','锋利','高自尊','不会转弯'],
+  voice:'我虽生得比别人略好些，并没有私情密意勾引你怎样，如何一口死咬定了我是个狐狸精！',
+  bars:[80,15,25,95,55,45,92,30],
+  base:['宁可疼，不肯假。','执行力与审美都干净利落。你受不了敷衍，交到你手上的事会做到最好。','把「真」当成免死金牌。说话不留余地，也不给自己留退路。'],
+  reality:'你是那个当面指出问题的人。你看不惯磨洋工、看不惯背后算计、看不惯明明错了还要圆场。你的判断通常是对的，你的表达通常是要命的。你冲完就忘，别人记一辈子。你不屑于解释，也不屑于示弱，于是最需要被理解的时候，你反而一个字都说不出来。',
+  blind:[['你以为你在讲真话，其实你在发泄情绪。真话不必这么用力。','你得罪的人多半不坏，只是被你当众刺伤过。真正的危险不来自对手，来自那些笑着记住你的人。','同样的话，晚十分钟再说，音量降一半。']],
+  quotes:[['既这么说，你就拿了扇子来我撕。我最喜欢撕的。','第三十一回'],['我虽生得比别人略好些，并没有私情密意勾引你怎样，如何一口死咬定了我是个狐狸精！','第七十七回'],['心比天高，身为下贱。','第五回判词 · 书中评语']]},
+ 'yousanjie':{name:'尤三姐',kw:'绝',emoji:'⚔️',sub:'绝 · 情感浓度',dom:'情感浓度',
+  tags:['极端','刚烈','情感浓度过高','不留余地'],
+  voice:'我如今改过守分，只要我拣一个素日可心如意的人方跟他去。',
+  bars:[97,20,20,92,92,30,70,40],
+  base:['只有彻底，才算真诚。半心半意在你这里等同于欺骗。','决断力与感染力极强。一旦认定，你能带着一群人往前走。','把「证明」当成「解决」。你用最重的方式，表达最真的心。'],
+  reality:'爱恨都不打折。你可以为一个人改掉过去，也可以在发现被轻看的一瞬间把一切推翻。你的底线不是慢慢后退的，是突然断裂的。你受不了含糊、拖延、暧昧，也受不了自己被人议论。你往往不是在解决问题，而是在用一次极端的表态，逼所有人承认你的真心——包括你自己。',
+  blind:[['你以为你在守护尊严，其实你在用毁灭换取被看见。','最重的那张牌打出去，就没有下一局了。你赢了道理，输掉了所有还能重来的可能。','给情绪设一个 24 小时的缓冲；重大决定，两次天亮之后再定。']],
+  quotes:[['我如今改过守分，只要我拣一个素日可心如意的人方跟他去。','第六十五回'],['你们不必出去再议，还你的定礼。','第六十六回'],['揉碎桃花红满地，玉山倾倒再难扶。','第六十六回回末 · 书中评语']]}
+};
+
+var DIM_KEY={c:'情感浓度',k:'自我克制',m:'谋算掌控',f:'锋芒抗争',i:'理想执念',d:'现实担当',w:'外放热络',r:'疏离自守'};
+
+var PORTRAIT={
+  'baoyu':'assets/img/persons/baoyu.jpg',
+  'daiyu':'assets/img/persons/daiyu.jpg',
+  'baochai':'assets/img/persons/baochai.jpg',
+  'xifeng':'assets/img/persons/xifeng.jpg',
+  'yuanchun':'assets/img/persons/yuanchun.jpg',
+  'tanchun':'assets/img/persons/tanchun.jpg',
+  'xiangyun':'assets/img/persons/xiangyun.jpg',
+  'miaoyu':'assets/img/persons/miaoyu.jpg',
+  'yingchun':'assets/img/persons/yingchun.jpg',
+  'xichun':'assets/img/persons/xichun.jpg',
+  'qingwen':'assets/img/persons/qingwen.jpg',
+  'yousanjie':'assets/img/persons/yousanjie.jpg'
+};
+
+var state={idx:0,answers:{}};
+var quizPhase=true;
+var cluster=null;
+var extraAnswers=[];
+var currentPersonName='';var currentPersonKw='';
+// 选项展示顺序缓存：每题独立洗牌，避免「位置偏好」直接对应固定维度
+var QOrder={},XOrder={};
+function shuffleIdx(n){
+  var a=[];for(var i=0;i<n;i++)a.push(i);
+  for(var i=n-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}
+  return a;
+}
+function orderOf(store,key,n){
+  var o=store[key];
+  if(!o||o.length!==n){o=shuffleIdx(n);store[key]=o}
+  return o;
+}
+
+var DISCRIMINATOR={
+ 'A':{q:[
+   {t:'当你认定一件事「没有意义」时，你更可能？',o:[['转身离开，去找一件还能让我心动的事。','baoyu'],['留在原地，反复咀嚼这件事为什么让我难受。','daiyu']]},
+   {t:'一段关系让你失望时，你的第一反应是？',o:[['悄悄疏远，不再主动，让关系自己淡掉。','baoyu'],['用话试探对方在不在乎我，测不到就心冷。','daiyu']]},
+   {t:'别人不懂你时，你更倾向于？',o:[['无所谓，懂我的人自然会懂，不强求。','baoyu'],['越不被懂越难受，觉得这世上没人真正理解我。','daiyu']]}
+ ],tie:'baoyu'},
+ 'B':{q:[
+   {t:'你压抑自己的真实想法，最常是因为？',o:[['说出来不合时宜、会破坏体面，所以选择性地讲。','baochai'],['这是我的责任，说出来也没人能替我扛。','yuanchun']]},
+   {t:'别人夸你「靠谱、让人放心」时，你心里其实在想？',o:[['我只要把该做的做好，别的不用多表达。','baochai'],['这是我该做的，没什么值得夸的。','yuanchun']]},
+   {t:'一件吃力不讨好的事落你头上，你会？',o:[['权衡利弊后，把它安排得体面、不露痕迹地做好。','baochai'],['不声不响扛下来，因为总得有人做。','yuanchun']]}
+ ],tie:'baochai'},
+ 'C':{q:[
+   {t:'你强硬地推进一件事，最根本的驱动力是？',o:[['这件事对我（或我方）有实际好处，得把它办成。','xifeng'],['这件事明明不合理，我就是看不惯，要把它掰正。','tanchun']]},
+   {t:'你做事时更在意？',o:[['成本、收益、谁欠了谁的人情。','xifeng'],['道理、是非、这口气咽不咽得下。','tanchun']]},
+   {t:'有人不服你的安排，你会？',o:[['恩威并施，让他知道顺着我有好处、逆着我有代价。','xifeng'],['把规矩和道理摆清楚，让他明白为什么得这么做。','tanchun']]}
+ ],tie:'tanchun'},
+ 'D':{q:[
+   {t:'你心里委屈时，最常怎么做？',o:[['当场发作，把不满甩到对方面前，管他难不难堪。','qingwen'],['忍住不说，转头用玩笑和热闹把它盖过去。','xiangyun'],['用最重的方式一次性了断，让所有人知道我的底线。','yousanjie']]},
+   {t:'面对背叛或轻看，你的本能是？',o:[['刺回去，让对方也疼一下，我不吃这个亏。','qingwen'],['算了，不给人添麻烦，自己慢慢消化。','xiangyun'],['既然你不信我，那我就把命押上证明给你看。','yousanjie']]},
+   {t:'你最受不了别人怎么看你？',o:[['看轻我、把我当软柿子捏。','qingwen'],['觉得我需要被照顾、是个可怜人。','xiangyun'],['怀疑我的清白和真心。','yousanjie']]}
+ ],tie:'yousanjie'},
+ 'E':{q:[
+   {t:'你离群索居，更多是因为？',o:[['身边的人和事都达不到我的标准，不如独处。','miaoyu'],['人和事太复杂、会连累我，我早早就想抽身。','xichun']]},
+   {t:'面对一段让你失望的关系，你会？',o:[['提高门槛，让对方证明自己够格才靠近。','miaoyu'],['直接切断，与其被拖累，不如彻底干净。','xichun']]},
+   {t:'你拒绝融入一个圈子，最根本是因为？',o:[['他们配不上我，我不愿降低自己的标准。','miaoyu'],['圈子太脏，我不愿沾上、只想保全自己的清白。','xichun']]}
+ ],tie:'miaoyu'}
+};
+
+var CLUSTER_MAP={
+ 'baoyu':'A','daiyu':'A','baochai':'B','yuanchun':'B','xifeng':'C','tanchun':'C',
+ 'qingwen':'D','yousanjie':'D','xiangyun':'D','miaoyu':'E','xichun':'E','yingchun':null
+};
+
+function $(id){return document.getElementById(id)}
+function show(view){['viewStart','viewQuiz','viewResult'].forEach(function(v){$(v).classList.remove('active')});$(view).classList.add('active');window.scrollTo(0,0)}
+
+// 选择后自动进入下一题（260ms，留出选中反馈时间；可被「上一题/返回」打断）
+var advTimer=null;
+function clearAdv(){if(advTimer){clearTimeout(advTimer);advTimer=null}}
+function scheduleAdv(){
+  clearAdv();
+  var answered=state.extraCluster?(state.extraAnswers[state.extraIdx]!==undefined):(state.answers[state.idx]!==undefined);
+  if(!answered)return;
+  advTimer=setTimeout(function(){advTimer=null;goNext()},260);
+}
+function goNext(){
+  clearAdv();
+  if(state.extraCluster){
+    if(state.extraIdx>=DISCRIMINATOR[state.extraCluster].q.length-1){finishExtra()}
+    else{state.extraIdx++;renderExtra(state.extraIdx,state.extraAnswers[state.extraIdx])}
+    return;
+  }
+  if(state.idx<QS.length-1){state.idx++;renderQuestion()}
+  else{finishQuiz()}
+}
+
+function renderQuestion(){
+  var q=QS[state.idx];
+  $('qDesc').textContent=q.d+' · 情境';
+  $('dimName').textContent=q.dim;
+  $('qTitle').textContent=q.title;
+  $('progressCount').textContent=(state.idx+1)+' / '+QS.length;
+  $('progressFill').style.width=Math.round((state.idx+1)/QS.length*100)+'%';
+  $('btnPrev').disabled=state.idx===0;
+  $('btnNext').disabled=state.answers[state.idx]===undefined;
+  var html='';
+  var order=orderOf(QOrder,state.idx,q.o.length);
+  order.forEach(function(oi){
+    var opt=q.o[oi];
+    var sel=state.answers[state.idx]===oi;
+    html+='<div class="opt'+(sel?' sel':'')+'" data-oi="'+oi+'">'
+      +'<div class="radio"></div>'
+      +'<div class="ot"><b>'+opt[0]+'</b></div>'
+      +'</div>';
+  });
+  $('qOptions').innerHTML=html;
+  Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(el){
+    el.addEventListener('click',function(){
+      var oi=parseInt(el.getAttribute('data-oi'));
+      state.answers[state.idx]=oi;
+      renderQuestion();
+      scheduleAdv();
+    });
+  });
+}
+
+function calcDims(){
+  var dims={c:0,k:0,m:0,f:0,i:0,d:0,w:0,r:0};
+  QS.forEach(function(q,qi){
+    var ans=state.answers[qi];
+    if(ans===undefined)return;
+    var score=q.o[ans][2];
+    for(var key in score){dims[key]+=score[key]}
+  });
+  return dims;
+}
+
+function normalize(dims){
+  var max=0;
+  for(var k in dims){if(dims[k]>max)max=dims[k]}
+  var out={};
+  var order=['c','k','m','f','i','d','w','r'];
+  order.forEach(function(k){out[k]=max?Math.round(dims[k]/max*100):0});
+  return out;
+}
+
+// 各维度在 23 题中可得分的满分上限（用于定簇时的相对强度归一，消除「克制/情感先天分高」的偏差）
+var DIM_MAX={c:58,k:68,m:39,f:35,i:23,d:46,w:37,r:62};
+
+// 定簇专用：每维除以自己的满分上限 → 0~100 的相对强度，再参与比大小
+function toRelative(dims){
+  var out={};
+  var order=['c','k','m','f','i','d','w','r'];
+  order.forEach(function(k){out[k]=DIM_MAX[k]?Math.round(dims[k]/DIM_MAX[k]*100):0});
+  return out;
+}
+
+function decideCluster(rawDims){
+  var dims=toRelative(rawDims);
+  var sorted=Object.keys(dims).sort(function(a,b){return dims[b]-dims[a]});
+  var top=sorted[0];
+  // 迎春：克制主导，且锋芒、谋算都低（极端退让）
+  if(top==='k'&&dims['f']<=25&&dims['m']<=25)return 'yingchun';
+  // 理想 i：外放>=疏离 → A(宝玉)；否则 → E(妙玉)
+  if(top==='i')return dims['w']>=dims['r']?'A':'E';
+  // 情感 c：锋芒>=克制 → D(尤三姐)；否则 → A(黛玉)
+  if(top==='c')return dims['f']>=dims['k']?'D':'A';
+  // 锋芒 f：情感>=克制 → D(晴雯/尤三姐)；否则 → C(探春)
+  if(top==='f')return dims['c']>=dims['k']?'D':'C';
+  // 谋算 m → C(凤姐)
+  if(top==='m')return 'C';
+  // 克制 k / 担当 d → B(宝钗/元春)
+  if(top==='k'||top==='d')return 'B';
+  // 外放 w → D(湘云)
+  if(top==='w')return 'D';
+  // 疏离 r → E(惜春)
+  if(top==='r')return 'E';
+  return 'A';
+}
+
+function renderExtra(qIdx,selIdx){
+  var clusterId=state.extraCluster;
+  var d=DISCRIMINATOR[clusterId];
+  var q=d.q[qIdx];
+  $('qDesc').textContent='判词 · 定分';
+  $('dimName').textContent='判别';
+  $('qTitle').textContent=q.t;
+  $('progressCount').textContent=(qIdx+1)+' / '+d.q.length+' · 附加';
+  $('progressFill').style.width=Math.round((qIdx+1)/d.q.length*100)+'%';
+  $('btnPrev').disabled=qIdx===0;
+  $('btnNext').disabled=selIdx===undefined;
+  var html='';
+  var xkey=clusterId+'_'+qIdx;
+  var order=orderOf(XOrder,xkey,q.o.length);
+  order.forEach(function(oi){
+    var opt=q.o[oi];
+    var sel=selIdx===oi;
+    html+='<div class="opt'+(sel?' sel':'')+'" data-oi="'+oi+'">'
+      +'<div class="radio"></div>'
+      +'<div class="ot"><b>'+opt[0]+'</b></div>'
+      +'</div>';
+  });
+  $('qOptions').innerHTML=html;
+  Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(el){
+    el.addEventListener('click',function(){
+      var oi=parseInt(el.getAttribute('data-oi'));
+      state.extraIdx=qIdx;
+      state.extraAnswers[qIdx]=oi;
+      renderExtra(qIdx,oi);
+      scheduleAdv();
+    });
+  });
+}
+
+function decidePerson(relArr){
+  if(cluster==='yingchun')return 'yingchun';
+  var d=DISCRIMINATOR[cluster];
+  var count={};
+  state.extraAnswers.forEach(function(oi,qi){
+    if(oi===undefined)return;
+    var t=d.q[qi].o[oi][1];
+    count[t]=(count[t]||0)+1;
+  });
+  var best=null,bestN=-1;
+  for(var k in count){if(count[k]>bestN){bestN=count[k];best=k}}
+  // 两人簇 3 题 × 2 选项（纯二选一）：3 次对比必出 2:1 或 3:0，得票最高必 ≥2，不会平票
+  // D 簇 3 题 × 3 选项：每角色至多 3 票，可能出现 1:1:1
+  if(bestN>=2)return best;
+  // 票数 <2：取最高票者；多人并列最高则按八维相似度裁决，避免固定偏序造成两极分化
+  var tops=[];
+  for(var k in count){if(count[k]===bestN)tops.push(k)}
+  if(tops.length===1)return tops[0];
+  // 相似度裁决：在并列角色里选与用户八维最接近者
+  if(!relArr)return d.tie;
+  var bestId=d.tie,bestDist=Infinity;
+  tops.forEach(function(pid){
+    var ref=RES[pid].bars;
+    var dist=0;
+    for(var i=0;i<8;i++){dist+=Math.abs(relArr[i]-ref[i])}
+    if(dist<bestDist){bestDist=dist;bestId=pid}
+  });
+  return bestId;
+}
+
+function distance(a,b){
+  var sum=0;
+  DIMS.forEach(function(name,idx){
+    sum+=Math.abs(a[idx]-b[idx]);
+  });
+  return sum;
+}
+
+function renderResult(personId,userBars){
+  var r=RES[personId];
+  currentPersonName=r.name;currentPersonKw=r.kw;
+  $('rPortraitImg').src=PORTRAIT[personId]||'';
+  $('rEmoji').textContent=r.emoji;
+  $('rName').textContent=r.name;
+  $('rSub').textContent=r.sub;
+  $('rVoice').textContent=r.voice;
+  $('rDom').textContent='主导维度：'+r.dom;
+  var tags=r.tags.map(function(t){return '<span class="tag">'+t+'</span>'}).join('');
+  $('rTags').innerHTML=tags;
+  var bars=userBars;
+  var avgDiff=0;
+  var barHtml='';
+  DIMS.forEach(function(name,idx){
+    var v=bars[idx];
+    var ref=r.bars[idx];
+    avgDiff+=Math.abs(v-ref);
+    barHtml+='<div class="bar-row">'
+      +'<div class="bn">'+name+'</div>'
+      +'<div class="bar-track"><div class="bar-fill" style="width:'+v+'%"></div>'
+      +'<div class="bar-mark" style="left:'+ref+'%"></div></div>'
+      +'<div class="bv">'+v+'</div>'
+      +'</div>';
+  });
+  $('rBars').innerHTML=barHtml;
+  avgDiff=avgDiff/DIMS.length;
+  var match=Math.round(100-avgDiff);
+  match=Math.max(70,Math.min(98,match));
+  $('rPct').innerHTML=match+'<small>%</small>';
+  var baseHtml='';
+  ['第一底色','隐藏天赋','长期短板'].forEach(function(lbl,i){
+    baseHtml+='<div class="base-item"><div class="bl">'+lbl+'</div><div class="bd">'+r.base[i]+'</div></div>';
+  });
+  $('rBase').innerHTML=baseHtml;
+  $('rReality').textContent=r.reality;
+  var blind=r.blind[0];
+  var blindHtml='<div class="risk-item"><div class="rk">盲</div><div><div class="rl">可能的盲点</div><div class="rd">'+blind[0]+'</div></div></div>'
+    +'<div class="risk-item"><div class="rk">险</div><div><div class="rl">风险提醒</div><div class="rd">'+blind[1]+'</div></div></div>'
+    +'<div class="risk-item"><div class="rk">议</div><div><div class="rl">建议</div><div class="rd">'+blind[2]+'</div></div></div>';
+  $('rBlind').innerHTML=blindHtml;
+  var quotesHtml=r.quotes.map(function(q){
+    return '<div class="quote-line"><div class="qm">「</div><div class="qq">'+q[0]+'<i>'+q[1]+'</i></div></div>';
+  }).join('');
+  $('rQuotes').innerHTML=quotesHtml;
+}
+
+function finishQuiz(){
+  var dims=calcDims();
+  var userBars=normalize(dims);
+  var order=['c','k','m','f','i','d','w','r'];
+  var userArr=order.map(function(k){return userBars[k]});
+  cluster=decideCluster(dims);
+  if(cluster==='yingchun'){
+    renderResult('yingchun',userArr);
+    show('viewResult');
+    return;
+  }
+  state.extraCluster=cluster;
+  state.extraIdx=0;
+  state.extraAnswers=[];
+  renderExtra(0,undefined);
+}
+
+function finishExtra(){
+  var dims=calcDims();
+  var order=['c','k','m','f','i','d','w','r'];
+  var relArr=order.map(function(k){return toRelative(dims)[k]});
+  var personId=decidePerson(relArr);
+  var userArr=order.map(function(k){return normalize(dims)[k]});
+  renderResult(personId,userArr);
+  show('viewResult');
+}
+
+$('btnStart').addEventListener('click',function(){
+  clearAdv();
+  show('viewQuiz');
+  state.idx=0;state.answers={};
+  QOrder={};XOrder={};
+  renderQuestion();
+});
+$('btnHow').addEventListener('click',function(){
+  alert('八维：情感浓度 / 自我克制 / 谋算掌控 / 锋芒抗争 / 理想执念 / 现实担当 / 外放热络 / 疏离自守。答完 23 题后，系统按维度形状落簇，再以判别题锁定人物。');
+});
+$('btnPrev').addEventListener('click',function(){
+  clearAdv();
+  if(state.extraCluster){
+    if(state.extraIdx>0){renderExtra(state.extraIdx-1,state.extraAnswers[state.extraIdx-1]);return}
+    state.extraCluster=null;state.extraAnswers=[];
+    renderQuestion();return;
+  }
+  if(state.idx>0){state.idx--;renderQuestion()}
+});
+$('btnNext').addEventListener('click',goNext);
+$('btnRetry').addEventListener('click',function(){
+  clearAdv();
+  state.idx=0;state.answers={};cluster=null;state.extraCluster=null;state.extraAnswers=[];state.extraIdx=0;
+  QOrder={};XOrder={};
+  show('viewStart');
+});
+$('btnSave').addEventListener('click',function(){
+  if(typeof html2canvas==='undefined'){alert('长图组件未加载，请联网后重试。');return}
+  var mask=document.createElement('div');
+  mask.className='save-mask';
+  mask.innerHTML='<div class="box"><div class="spinner"></div><div class="txt">正在生成你的判词长图…</div></div>';
+  document.body.appendChild(mask);
+  var target=$('viewResult');
+  // 截图前临时固定为纯色底 + 去掉卡片透明，保证长图清晰不发灰
+  var page=$('viewResult').querySelector('.result-hero');
+  var bodyBg=document.body.style.backgroundImage;
+  document.body.style.backgroundImage='none';
+  document.body.style.backgroundColor='#f4f1ea';
+  var secs=document.querySelectorAll('#viewResult .sec');
+  var secOld=[];secs.forEach(function(s){secOld.push(s.style.background);s.style.background='#ffffff'});
+  // 长图里不要出现「保存结果 / 重新测试」按钮
+  var cta=document.querySelector('#viewResult .result-cta');
+  var ctaOld=cta?cta.style.display:'';
+  if(cta)cta.style.display='none';
+  setTimeout(function(){
+    html2canvas(target,{
+      scale:2,
+      useCORS:true,
+      allowTaint:true,
+      backgroundColor:'#f4f1ea',
+      logging:false,
+      // 关键：loading 遮罩是覆盖全屏的 fixed 元素，必须排除，否则会被一起截进长图（整张变成一层底色）
+      ignoreElements:function(el){return el.classList&&el.classList.contains('save-mask')},
+      // 关键：html2canvas 克隆文档时 CSS 动画会从头播放，.view.active 的淡入会让整张图变成半透明
+      onclone:function(doc){
+        var s=doc.createElement('style');
+        s.textContent='*{animation:none!important;transition:none!important}';
+        doc.head.appendChild(s);
+      },
+      windowWidth:document.documentElement.scrollWidth
+    }).then(function(canvas){
+      var a=document.createElement('a');
+      a.download='红楼梦人格测试-'+currentPersonName+'·'+currentPersonKw+'.png';
+      a.href=canvas.toDataURL('image/png');
+      a.click();
+    }).catch(function(e){
+      alert('生成失败：'+e.message);
+    }).finally(function(){
+      document.body.style.backgroundImage=bodyBg;
+      document.body.style.backgroundColor='';
+      secs.forEach(function(s,i){s.style.background=secOld[i]});
+      if(cta)cta.style.display=ctaOld;
+      mask.remove();
+    });
+  },60);
+});
+$('navBack').addEventListener('click',function(){
+  clearAdv();
+  if($('viewQuiz').classList.contains('active')){
+    if(state.extraCluster){state.extraCluster=null;state.extraAnswers=[];renderQuestion();return}
+    if(state.idx>0){state.idx--;renderQuestion();return}
+    show('viewStart');return;
+  }
+  if($('viewResult').classList.contains('active')){show('viewStart');return}
+  history.back();
+});
+</script>
+</body>
+</html>
